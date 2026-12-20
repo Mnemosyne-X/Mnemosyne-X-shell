@@ -1,0 +1,58 @@
+
+version = 1
+
+[defaults]
+backup = true
+preserve_existing = true
+remove_stale = false
+
+[applications.hyprland]
+description = "Hyprland desktop configuration"
+required = true
+packages = ["hyprland"]
+config_source = "config/hypr"
+config_destination = "~/.config/hypr"
+
+[applications.waybar]
+description = "Waybar status bar configuration"
+required = true
+packages = ["waybar"]
+config_source = "config/waybar"
+config_destination = "~/.config/waybar"
+deploy_script = "scripts/deploy-waybar.py"
+
+[applications.quickshell]
+description = "Quickshell desktop shell"
+required = false
+packages = ["quickshell"]
+config_source = "config/quickshell"
+config_destination = "~/.config/quickshell"
+
+[applications.rofi]
+description = "Rofi application launcher"
+required = false
+packages = ["rofi"]
+config_source = "config/rofi"
+config_destination = "~/.config/rofi"
+
+[applications.kitty]
+description = "Kitty terminal emulator"
+required = false
+packages = ["kitty"]
+config_source = "config/kitty"
+config_destination = "~/.config/kitty"
+
+[applications.fastfetch]
+description = "System information display"
+required = false
+packages = ["fastfetch"]
+config_source = "config/fastfetch"
+config_destination = "~/.config/fastfetch"
+
+[applications.local_bin]
+description = "Mnemosyne-X user utility scripts"
+required = false
+packages = []
+config_source = "config/local/bin"
+config_destination = "~/.local/bin"
+deploy_script = "scripts/install-local-bin.py"

@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+
+: "${MNEMOSYNE_ROOT:?MNEMOSYNE_ROOT must be set}"
+
+readonly MNEMOSYNE_ROOT
+readonly MNEMOSYNE_CONFIG="$MNEMOSYNE_ROOT/config"
+readonly MNEMOSYNE_SCRIPTS="$MNEMOSYNE_ROOT/scripts"
+readonly MNEMOSYNE_TESTS="$MNEMOSYNE_ROOT/tests"
+readonly MNEMOSYNE_INSTALLER="$MNEMOSYNE_ROOT/installer"
+readonly MNEMOSYNE_VERSION="0.1.0"

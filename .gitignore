@@ -12,3 +12,5 @@ Thumbs.db
 *.bak
 *.backup
 *.old
+__pycache__/
+*.py[cod]

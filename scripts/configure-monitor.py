@@ -308,10 +308,10 @@ def main():
 
     if confirmation.lower() not in ("yes", "y"):
         print("Cancelled. No files were modified.")
-        return
+        return 2
 
     save_configuration(content)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
