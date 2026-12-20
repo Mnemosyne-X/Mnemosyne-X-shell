@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Install mechabar dependencies
 #
-# Author:  Jesse Mirabel <sejjymvm@gmail.com>
-# Date:    August 22, 2025
+#
+# 
+# 
 # License: MIT
 
 RED="\e[31m"
