@@ -1,0 +1,11 @@
+#!/bin/bash
+
+VIDEO="$HOME/Videos/Wallpapers/boot.mp4"
+
+if [ -f "$VIDEO" ]; then
+    mpvpaper -o "--no-audio --loop" "*" "$VIDEO" &
+    sleep 8
+    pkill mpvpaper
+fi
+
+~/.local/bin/wallpaper

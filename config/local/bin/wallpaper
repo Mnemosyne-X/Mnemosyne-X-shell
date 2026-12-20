@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+
+IMG_DIR="$HOME/Pictures/wallpapers"
+
+FILE=$(find "$IMG_DIR" -type f \
+    \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) \
+    | shuf -n 1)
+
+[ -z "$FILE" ] && exit 1
+
+pkill swaybg 2>/dev/null
+pkill mpvpaper 2>/dev/null
+
+swaybg -i "$FILE" -m fill &
+
