@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+echo "=================================="
+echo "       MNEMOSYNE-X SETUP"
+echo "=================================="
+
+command -v hyprctl >/dev/null || {
+    echo "ERROR: hyprctl not found."
+    exit 1
+}
+
+echo
+echo "[ MONITORS DETECTED ]"
+echo
+
+MONITORS=$(hyprctl -j monitors)
+
+python -c '
+import json
+import sys
+
+monitors = json.loads(sys.argv[1])
+
+if not monitors:
+    print("No monitors detected.")
+    sys.exit(0)
+
+for i, monitor in enumerate(monitors, 1):
+    name = monitor.get("name")
+    width = monitor.get("width")
+    height = monitor.get("height")
+    refresh = monitor.get("refreshRate", 0)
+    scale = monitor.get("scale")
+    x = monitor.get("x")
+    y = monitor.get("y")
+
+    print(f"Monitor {i}")
+    print(f"  Name:        {name}")
+    print(f"  Resolution:  {width}x{height}")
+    print(f"  Refresh:     {refresh:.2f} Hz")
+    print(f"  Scale:       {scale}")
+    print(f"  Position:    {x}x{y}")
+    print(f"  Focused:     {monitor.get(chr(102)+chr(111)+chr(99)+chr(117)+chr(115)+chr(101)+chr(100))}")
+    print()
+' "$MONITORS"

@@ -1,3 +1,4 @@
+
 {
   "layer": "top",
   "position": "left",
@@ -13,8 +14,9 @@
   "modules-right": [
     "custom/spacer",
     "custom/keyboard",
+    "custom/vpn",
     "clock",
-    "custom/power",
+    "custom/power"
   ],
 
   /* ========== LAUNCHER ========== */
@@ -22,7 +24,7 @@
   "custom/launcher": {
     "format": "󰣇",
     "tooltip": "Rofi launcher",
-    "on-click": "pkill rofi || bash ~/.config/rofi/launcher/launcher.sh",
+    "on-click": "pkill rofi || bash ~/.config/rofi/launcher/launcher.sh"
   },
 
   /* ========== WORKSPACES ========== */
@@ -37,7 +39,7 @@
     "all-outputs": true,
 
     "persistent-workspaces": {
-      "*": 5,
+      "*": 5
     },
 
     "format-icons": {
@@ -50,8 +52,8 @@
       "7": "火",
       "8": "水",
       "9": "森",
-      "10": "雲",
-    },
+      "10": "雲"
+    }
   },
 
   /* ========== SYSTEM METRICS ========== */
@@ -59,26 +61,35 @@
   "cpu": {
     "interval": 5,
     "format": "🖳 {usage}%",
-    "on-click": "kitty btop",
+    "on-click": "kitty btop"
   },
 
   "memory": {
     "interval": 5,
     "format": "⚛ {percentage}%",
-    "on-click": "kitty nvtop",
+    "on-click": "kitty nvtop"
   },
 
   "temperature": {
+    "hwmon-name": "k10temp",
+    "input-filename": "temp1_input",
     "interval": 5,
     "format": "🌡️ {temperatureC}°C",
-    "exec-if": "which sensors",
-    "on-click": "psensor",
+    "on-click": "psensor"
   },
 
   "disk": {
     "interval": 30,
     "format": "🖥 {percentage_used}%",
-    "on-click": "kitty ncdu",
+    "on-click": "kitty ncdu"
+  },
+
+  /* ========== VPN MODULE ========== */
+
+  "custom/vpn": {
+    "exec": "~/.config/waybar/sidebar/vpn.sh",
+    "interval": 5,
+    "on-click": "~/.config/waybar/sidebar/vpn-toggle.sh"
   },
 
   /* ========== POWER ========== */
@@ -86,7 +97,7 @@
   "custom/power": {
     "format": "🔔",
     "tooltip": "Power menu",
-    "on-click": "swaync-client -t",
+    "on-click": "swaync-client -t"
   },
 
   /* ========== KEYBOARD TOGGLE ========== */
@@ -94,13 +105,13 @@
   "custom/keyboard": {
     "format": "⌨️",
     "tooltip": "Toggle on-screen keyboard",
-    "on-click": "bash -c 'pgrep -x wvkbd-mobintl >/dev/null && pkill -x wvkbd-mobintl || wvkbd-mobintl &'",
+    "on-click": "bash -c 'pgrep -x wvkbd-mobintl >/dev/null && pkill -x wvkbd-mobintl || wvkbd-mobintl &'"
   },
 
   /* ========== SPACER ========== */
 
   "custom/spacer": {
     "format": " ",
-    "tooltip": false,
-  },
+    "tooltip": false
+  }
 }
