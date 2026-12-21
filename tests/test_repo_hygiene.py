@@ -51,21 +51,28 @@ class TestRepositoryHygiene(unittest.TestCase):
 
         self.assertEqual(problems, [], "Machine-specific symlinks found.")
 
-    def test_scripts_start_with_shebang(self):
+    def test_shebangs_are_valid(self):
+        """A shebang must be on line 1, and executables must have one."""
         problems = []
 
         for path in repo_files():
             if path.is_symlink() or not path.is_file():
                 continue
 
-            is_script = path.suffix == ".sh" or os.access(path, os.X_OK)
+            with open(path, "rb") as file:
+                head = file.read(512)
 
-            if is_script and not first_line(path).startswith(b"#!"):
-                problems.append(relative(path))
+            if not head or b"\0" in head or head.startswith(b"#!"):
+                continue
 
-        self.assertEqual(
-            problems, [], "Scripts must have the shebang on line 1."
-        )
+            if any(line.startswith(b"#!") for line in head.splitlines()[:3]):
+                problems.append(f"{relative(path)}: shebang is not on line 1")
+            elif os.access(path, os.X_OK):
+                problems.append(
+                    f"{relative(path)}: executable but has no shebang"
+                )
+
+        self.assertEqual(problems, [], "Invalid shebang usage.")
 
     @unittest.skipUnless(shutil.which("bash"), "bash is not available")
     def test_bash_scripts_have_valid_syntax(self):

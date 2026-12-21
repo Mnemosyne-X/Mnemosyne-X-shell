@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `scripts/detect-hardware.sh`: replaced the `chr()` workaround with a plain
   `focused` lookup.
 - `hyprlock.conf`: the date label was hard-coded; it now shows the current date.
+- Optional-source handling is implemented in `validate_source`, so it
+  works with the existing test stubs.
 - Package manager: clearer messages for packages missing from enabled
   repositories (AUR) and for stale package databases.
 

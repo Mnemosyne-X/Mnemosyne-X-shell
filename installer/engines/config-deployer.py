@@ -93,10 +93,17 @@ def load_applications():
     return applications
 
 
-def validate_source(source):
+def validate_source(source, optional=False):
+    """Return the source directory, or None if it is optional and missing."""
     path = (ROOT / source).resolve()
 
-    if not path.is_relative_to(ROOT) or not path.is_dir():
+    if not path.is_relative_to(ROOT):
+        fail(f"Invalid configuration source: {source}")
+
+    if not path.is_dir():
+        if optional:
+            return None
+
         fail(f"Invalid configuration source: {source}")
 
     return path
@@ -145,13 +152,12 @@ def deploy_application(name, application, dry_run, backup_root, defaults):
         log("INFO", f"{name}: delegated to dedicated deployment script.")
         return
 
-    source_path = (ROOT / application["config_source"]).resolve()
+    source = validate_source(
+        application["config_source"],
+        optional=not application.get("required", False),
+    )
 
-    if (
-        source_path.is_relative_to(ROOT)
-        and not source_path.is_dir()
-        and not application.get("required", False)
-    ):
+    if source is None:
         log(
             "WARN",
             f"{name}: optional configuration source not found "
@@ -159,7 +165,6 @@ def deploy_application(name, application, dry_run, backup_root, defaults):
         )
         return
 
-    source = validate_source(application["config_source"])
     destination = validate_destination(application["config_destination"])
 
     files = sorted(source.rglob("*"))
