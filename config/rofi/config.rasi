@@ -1,0 +1,11 @@
+configuration {
+    location: 3; // top-right
+    anchor: northeast;
+    x-offset: -20px;
+    y-offset: 20px;
+    width: 400px;
+}
+
+window {
+    border-radius: 10px;
+}

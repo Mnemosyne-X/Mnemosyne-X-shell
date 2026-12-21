@@ -1,0 +1,98 @@
+/**
+ * OLYMPUS — MPD PLAYER
+ * Black / Grey / Minimal
+ */
+
+configuration {
+    show-icons: false;
+    disable-history: true;
+    sorting-method: "normal";
+}
+
+* {
+    font: "JetBrainsMono Nerd Font 11";
+
+    bg: #050505;
+    panel: #0b0b0b;
+    hover: #151515;
+
+    text: #d0d0d0;
+    text-dim: #6a6a6a;
+    line: #1a1a1a;
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 620px;
+
+    padding: 0px;
+    margin: 0px;
+
+    border: 1px;
+    border-radius: 16px;
+    border-color: @line;
+    background-color: @bg;
+}
+
+mainbox {
+    orientation: vertical;
+    spacing: 12px;
+    padding: 18px;
+
+    background-color: transparent;
+
+    children: [
+        "message",
+        "listview"
+    ];
+}
+
+message {
+    margin: 0px;
+    padding: 12px;
+    background-color: #000000;
+    text-color: #ffffff;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: #ffffff;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+listview {
+    columns: 4;
+    lines: 3;
+    fixed-columns: true;
+    spacing: 6px;
+    scrollbar: false;
+    background-color: transparent;
+}
+
+element {
+    padding: 13px 8px;
+    border: 1px;
+    border-radius: 9px;
+    border-color: #111111;
+    background-color: @panel;
+    text-color: @text-dim;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: @text-dim;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+element selected {
+    background-color: @hover;
+    border-color: #252525;
+    text-color: @text;
+}
+
+element selected element-text {
+    text-color: @text;
+}

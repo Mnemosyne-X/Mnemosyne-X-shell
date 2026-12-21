@@ -1,0 +1,169 @@
+/**
+ *
+ * Powerlauncher Style
+ * Matching dark minimal theme
+ *
+ **/
+
+/*****----- Configuration -----*****/
+configuration {
+    show-icons: false;
+}
+
+/*****----- Global Properties -----*****/
+* {
+    font: "JetBrains Mono Nerd Font 10";
+
+    bg:         #0f0f10;
+    surface:    #1a1a1c;
+    hover:      #2b2b2f;
+    border:     #3b3b40;
+
+    fg:         #ececec;
+    fg-muted:   #8d8d92;
+}
+
+/*****----- Main Window -----*****/
+window {
+    transparency: "real";
+    location: center;
+    anchor: center;
+    fullscreen: false;
+
+    width: 800px;
+
+    padding: 0px;
+    border: 1px;
+    border-radius: 24px;
+    border-color: @border;
+
+    background-color: @bg;
+}
+
+/*****----- Main Box -----*****/
+mainbox {
+    orientation: horizontal;
+    background-color: transparent;
+    children: [ "imagebox", "listview" ];
+}
+
+/*****----- Image Box -----*****/
+imagebox {
+    spacing: 24px;
+    padding: 24px;
+
+    background-color: transparent;
+    background-image: url("~/Pictures/wallpapers/w0.jpg", height);
+
+    children: [ "inputbar", "dummy", "message" ];
+}
+
+/*****----- User Image -----*****/
+userimage {
+    margin: 0px;
+    border: 0px;
+    border-radius: 16px;
+    border-color: transparent;
+
+    background-color: transparent;
+    background-image: url("~/Pictures/wallpapers/w0.jpg", height);
+}
+
+/*****----- Input Bar -----*****/
+inputbar {
+    padding: 12px;
+    border-radius: 16px;
+
+    background-color: @surface;
+    text-color: @fg;
+
+    children: [ "dummy", "prompt", "dummy" ];
+}
+
+dummy {
+    background-color: transparent;
+}
+
+prompt {
+    background-color: transparent;
+    text-color: @fg-muted;
+}
+
+/*****----- Message -----*****/
+message {
+    enabled: true;
+
+    margin: 0px;
+    padding: 12px;
+
+    border-radius: 16px;
+
+    background-color: @surface;
+    text-color: @fg-muted;
+}
+
+textbox {
+    background-color: transparent;
+    text-color: inherit;
+
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+}
+
+/*****----- List View -----*****/
+listview {
+    enabled: true;
+
+    columns: 2;
+    lines: 3;
+
+    cycle: true;
+    dynamic: true;
+
+    scrollbar: false;
+    layout: vertical;
+    reverse: false;
+
+    fixed-height: true;
+    fixed-columns: true;
+
+    spacing: 14px;
+    margin: 24px;
+
+    background-color: transparent;
+}
+
+/*****----- Elements -----*****/
+element {
+    enabled: true;
+
+    padding: 36px 10px;
+
+    background-color: @surface;
+
+    border: 1px;
+    border-color: transparent;
+    border-radius: 16px;
+
+    text-color: @fg;
+
+    cursor: pointer;
+}
+
+element selected.normal {
+    background-color: @hover;
+    border-color: #666666;
+    text-color: @fg;
+}
+
+element-text {
+    font: "feather bold 32";
+
+    background-color: transparent;
+    text-color: inherit;
+
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+
+    cursor: inherit;
+}

@@ -1,0 +1,4 @@
+singleton SystemService 1.0 SystemService.qml
+singleton CpuService 1.0 CpuService.qml
+singleton GpuService 1.0 GpuService.qml
+singleton ArgusService 1.0 ArgusService.qml
