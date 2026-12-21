@@ -114,7 +114,22 @@ run_installer() {
             return "$result"
         fi
 
-        run_configuration_stage normal
+        if run_configuration_stage normal; then
+            :
+        else
+            result=$?
+
+            if [[ "$result" -eq 3 ]]; then
+                log_warning "Configuration adaptation cancelled."
+                log_info "Deployment and local-bin installation will not run."
+                SKIPPED_STAGES+=("Configuration adaptation" "Deployment" "Local-bin")
+                run_validation_stage
+                log_warning "Installation completed with skipped stages."
+                return 0
+            fi
+
+            return "$result"
+        fi
 
         if run_deployment_stage apply; then
             :

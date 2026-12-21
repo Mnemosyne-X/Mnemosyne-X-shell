@@ -18,7 +18,11 @@ run_hardware_stage() {
 
     log_info "Running monitor hardware detection."
 
-    "$detector"
+    if "$detector"; then
+        log_success "Hardware detection completed."
+    else
+        log_warning "Hardware detection failed; continuing installation."
+    fi
 
-    log_success "Hardware detection completed."
+    return 0
 }

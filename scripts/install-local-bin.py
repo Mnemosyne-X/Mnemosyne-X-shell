@@ -97,9 +97,46 @@ def discover_files():
     return sorted(files), sorted(skipped)
 
 
-def install_file(source_file: Path, destination_file: Path):
-    """Copy a file atomically while preserving its metadata."""
+def validate_destination_path(
+    destination_file: Path,
+    destination_root: Path,
+):
+    """Reject symlinked parent directories and paths escaping the destination."""
 
+    destination_root = Path(destination_root)
+    destination_file = Path(destination_file)
+
+    try:
+        relative = destination_file.relative_to(destination_root)
+    except ValueError as error:
+        raise OSError("Destination escapes permitted directory.") from error
+
+    if ".." in relative.parts:
+        raise OSError("Destination contains parent-directory traversal.")
+
+    if destination_root.is_symlink():
+        raise OSError(f"Destination root is a symlink: {destination_root}")
+
+    current = destination_root
+
+    for component in relative.parts[:-1]:
+        current = current / component
+
+        if current.is_symlink():
+            raise OSError(f"Symlink path component rejected: {current}")
+
+
+def install_file(
+    source_file: Path,
+    destination_file: Path,
+    destination_root: Path | None = None,
+):
+    """Copy atomically after validating every destination path component."""
+
+    if destination_root is None:
+        destination_root = DESTINATION
+
+    validate_destination_path(destination_file, destination_root)
     destination_file.parent.mkdir(parents=True, exist_ok=True)
 
     fd, temporary_name = tempfile.mkstemp(
@@ -151,6 +188,13 @@ def main():
     for relative_path in files:
         source_file = SOURCE / relative_path
         destination_file = DESTINATION / relative_path
+
+        try:
+            validate_destination_path(destination_file, DESTINATION)
+        except OSError as error:
+            print(f"ERROR (unsafe destination): {relative_path}: {error}")
+            errors += 1
+            continue
 
         if destination_file.is_symlink():
             print(f"ERROR (destination is symlink): {relative_path}")

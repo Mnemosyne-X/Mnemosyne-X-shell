@@ -29,18 +29,30 @@ run_configuration_stage() {
     fi
 
     log_info "Starting monitor configuration."
-    python3 "$monitor_configurator" || {
-        log_error "Monitor configuration failed or was cancelled."
-        return 1
-    }
+    local status=0
 
-    log_success "Monitor configuration completed."
+    if python3 "$monitor_configurator"; then
+        log_success "Monitor configuration completed."
+    else
+        status=$?
+
+        if [[ "$status" -eq 2 ]]; then
+            log_warning "Monitor configuration cancelled by user."
+            return 3
+        fi
+
+        log_error "Monitor configuration failed with status $status."
+        return "$status"
+    fi
 
     log_info "Starting temperature sensor configuration."
-    python3 "$temperature_configurator" || {
-        log_error "Temperature configuration failed or was cancelled."
-        return 1
-    }
+    if python3 "$temperature_configurator"; then
+        log_success "Temperature configuration completed."
+    else
+        status=$?
+        log_error "Temperature configuration failed with status $status."
+        return "$status"
+    fi
 
     log_success "Temperature configuration completed."
 }

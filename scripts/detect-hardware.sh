@@ -6,18 +6,21 @@ echo "=================================="
 echo "       MNEMOSYNE-X SETUP"
 echo "=================================="
 
-command -v hyprctl >/dev/null || {
-    echo "ERROR: hyprctl not found."
-    exit 1
-}
+if ! command -v hyprctl >/dev/null 2>&1; then
+    echo "WARNING: hyprctl not found; skipping monitor detection."
+    exit 0
+fi
 
 echo
 echo "[ MONITORS DETECTED ]"
 echo
 
-MONITORS=$(hyprctl -j monitors)
+if ! MONITORS=$(hyprctl -j monitors 2>/dev/null); then
+    echo "WARNING: No active Hyprland session; skipping monitor detection."
+    exit 0
+fi
 
-python -c '
+python3 -c '
 import json
 import sys
 

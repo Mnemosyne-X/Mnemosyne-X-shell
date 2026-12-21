@@ -45,8 +45,8 @@ check_arch_linux() {
 check_python_version() {
     python3 -c '
 import sys
-if sys.version_info < (3, 9):
-    raise SystemExit("Python 3.9 or newer is required.")
+if sys.version_info < (3, 11):
+    raise SystemExit("Python 3.11 or newer is required.")
 print("[ OK ] Python version:", sys.version.split()[0])
 '
 }

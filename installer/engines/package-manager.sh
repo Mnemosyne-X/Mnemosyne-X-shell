@@ -28,11 +28,15 @@ package_manager_detect() {
     fi
 
     local distro_id=""
+    local distro_like=""
+
     . /etc/os-release
     distro_id="${ID:-}"
+    distro_like="${ID_LIKE:-}"
 
-    if [[ "$distro_id" != "arch" ]]; then
-        package_manager_error "Only Arch Linux is currently supported."
+    if [[ "$distro_id" != "arch" ]] &&
+       [[ " $distro_like " != *" arch "* ]]; then
+        package_manager_error "Unsupported distribution: ${distro_id:-unknown}"
         return 1
     fi
 
@@ -41,7 +45,7 @@ package_manager_detect() {
         return 1
     fi
 
-    package_manager_success "Detected Arch Linux with pacman."
+    package_manager_success "Detected Arch-compatible distribution with pacman."
 }
 
 package_manager_load_manifest() {

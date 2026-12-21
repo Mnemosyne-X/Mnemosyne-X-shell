@@ -81,7 +81,7 @@ class TestInstallFileFunction(unittest.TestCase):
         self.source.write_text("#!/bin/bash\\necho Mnemosyne\\n")
         self.source.chmod(0o755)
 
-        INSTALLER.install_file(self.source, self.destination)
+        INSTALLER.install_file(self.source, self.destination, self.destination.parent)
 
         self.assertTrue(self.destination.is_file())
         self.assertEqual(
@@ -93,7 +93,7 @@ class TestInstallFileFunction(unittest.TestCase):
         self.source.write_text("#!/bin/bash\\necho test\\n")
         self.source.chmod(0o755)
 
-        INSTALLER.install_file(self.source, self.destination)
+        INSTALLER.install_file(self.source, self.destination, self.destination.parent)
 
         self.assertTrue(
             self.destination.stat().st_mode & 0o111
@@ -104,7 +104,7 @@ class TestInstallFileFunction(unittest.TestCase):
         self.source.write_text(original)
         self.source.chmod(0o755)
 
-        INSTALLER.install_file(self.source, self.destination)
+        INSTALLER.install_file(self.source, self.destination, self.destination.parent)
 
         self.assertEqual(self.source.read_text(), original)
         self.assertTrue(self.source.exists())
@@ -193,7 +193,7 @@ class TestInstallFileReplacement(unittest.TestCase):
         self.source.write_text("new content")
         self.destination.write_text("old content")
 
-        INSTALLER.install_file(self.source, self.destination)
+        INSTALLER.install_file(self.source, self.destination, self.destination.parent)
 
         self.assertEqual(self.destination.read_text(), "new content")
 
@@ -201,7 +201,7 @@ class TestInstallFileReplacement(unittest.TestCase):
         self.source.write_text("#!/bin/bash\\necho test\\n")
         self.source.chmod(0o755)
 
-        INSTALLER.install_file(self.source, self.destination)
+        INSTALLER.install_file(self.source, self.destination, self.destination.parent)
 
         self.assertEqual(
             self.destination.stat().st_mode & 0o777,
@@ -211,7 +211,7 @@ class TestInstallFileReplacement(unittest.TestCase):
     def test_temporary_file_is_cleaned_up(self):
         self.source.write_text("content")
 
-        INSTALLER.install_file(self.source, self.destination)
+        INSTALLER.install_file(self.source, self.destination, self.destination.parent)
 
         temporary_files = list(
             self.destination.parent.glob("source.sh.*.tmp")
@@ -306,6 +306,47 @@ class TestLocalBinMain(unittest.TestCase):
 
         self.assertEqual(result, 1)
         self.assertEqual(outside.read_text(), "protected")
+
+    def test_destination_parent_symlink_is_rejected(self):
+        from types import SimpleNamespace
+
+        outside = self.root / "outside"
+        outside.mkdir()
+        protected = outside / "tool.sh"
+        protected.write_text("protected")
+
+        linked_directory = self.destination / "linked"
+        linked_directory.symlink_to(outside, target_is_directory=True)
+
+        nested_source = self.source / "linked"
+        nested_source.mkdir()
+        (nested_source / "tool.sh").write_text("nested source")
+
+        result = self.run_main(SimpleNamespace(
+            dry_run=False,
+            overwrite=True,
+        ))
+
+        self.assertEqual(result, 1)
+        self.assertEqual(protected.read_text(), "protected")
+
+    def test_install_file_rejects_symlink_parent(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+
+        linked = self.root / "linked"
+        linked.symlink_to(outside, target_is_directory=True)
+
+        target = linked / "tool.sh"
+
+        with self.assertRaises(OSError):
+            INSTALLER.install_file(
+                self.source_file,
+                target,
+                self.root,
+            )
+
+        self.assertFalse((outside / "tool.sh").exists())
 
 
 if __name__ == "__main__":

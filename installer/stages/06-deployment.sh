@@ -5,10 +5,13 @@ run_deployment_stage() {
     local mode="${1:-dry-run}"
     local waybar_deployer="$MNEMOSYNE_ROOT/scripts/deploy-waybar.py"
     local config_deployer="$MNEMOSYNE_ROOT/installer/engines/config-deployer.py"
+    local deployment_coordinator="$MNEMOSYNE_ROOT/installer/engines/deployment-coordinator.py"
 
     log_section "CONFIGURATION DEPLOYMENT"
 
-    if [[ ! -f "$config_deployer" || ! -f "$waybar_deployer" ]]; then
+    if [[ ! -f "$config_deployer" ||
+          ! -f "$waybar_deployer" ||
+          ! -f "$deployment_coordinator" ]]; then
         log_error "A required deployment script is missing."
         return 1
     fi
@@ -41,11 +44,8 @@ run_deployment_stage() {
             ;;
     esac
 
-    log_info "Deploying application configurations."
-    python3 "$config_deployer" --apply || return 1
-
-    log_info "Deploying Waybar configuration without reloading it."
-    python3 "$waybar_deployer" --no-reload || return 1
+    log_info "Deploying configurations through the coordinated transaction."
+    python3 "$deployment_coordinator" --apply || return 1
 
     log_success "Configuration deployment stage completed."
 }

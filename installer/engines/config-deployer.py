@@ -213,6 +213,65 @@ def deploy_application(name, application, dry_run, backup_root, defaults):
         log("DEPLOYED", str(target))
 
 
+
+def deploy_all(dry_run=False):
+    applications = load_applications()
+
+    with MANIFEST.open("rb") as manifest_file:
+        manifest_data = tomllib.load(manifest_file)
+
+    defaults = manifest_data.get("defaults", {})
+
+    if not isinstance(defaults, dict):
+        fail("Invalid manifest defaults section.")
+
+    for policy in ("backup", "preserve_existing", "remove_stale"):
+        if policy in defaults and type(defaults[policy]) is not bool:
+            fail(f"Invalid manifest policy: {policy} must be boolean.")
+
+    if defaults.get("remove_stale", False):
+        fail("Automatic stale-file removal is not supported by this deployer.")
+
+    if not dry_run and defaults.get("backup", True) is not True:
+        fail(
+            "Unsafe deployment policy: backups must be enabled "
+            "for transactional deployment."
+        )
+
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup_root = (
+        Path.home()
+        / ".local/state/mnemosyne/backups"
+        / timestamp
+    )
+
+    log("INFO", "Mnemosyne-X configuration deployment")
+    log("INFO", f"Mode: {'DRY-RUN' if dry_run else 'APPLY'}")
+
+    TRANSACTION_ACTIONS.clear()
+
+    try:
+        for name, application in applications.items():
+            log("INFO", f"Processing {name}")
+            deploy_application(
+                name,
+                application,
+                dry_run,
+                backup_root,
+                defaults,
+            )
+
+    except BaseException:
+        if not dry_run:
+            rollback_success = rollback_deployment()
+
+            if not rollback_success:
+                log("ERROR", "CRITICAL: Manual recovery may be required.")
+
+        raise
+
+    log("OK", "Configuration deployment completed.")
+
 def main():
     parser = argparse.ArgumentParser(
         description="Mnemosyne-X configuration deployment engine"
@@ -238,62 +297,8 @@ def main():
     if not args.dry_run and not args.apply:
         fail("Specify --dry-run or --apply explicitly.")
 
-    applications = load_applications()
+    deploy_all(args.dry_run)
 
-    with MANIFEST.open("rb") as manifest_file:
-        manifest_data = tomllib.load(manifest_file)
-
-    defaults = manifest_data.get("defaults", {})
-
-    if not isinstance(defaults, dict):
-        fail("Invalid manifest defaults section.")
-
-    for policy in ("backup", "preserve_existing", "remove_stale"):
-        if policy in defaults and type(defaults[policy]) is not bool:
-            fail(f"Invalid manifest policy: {policy} must be boolean.")
-
-    if defaults.get("remove_stale", False):
-        fail("Automatic stale-file removal is not supported by this deployer.")
-
-    if args.apply and defaults.get("backup", True) is not True:
-        fail(
-            "Unsafe deployment policy: backups must be enabled "
-            "for transactional deployment."
-        )
-
-    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    backup_root = (
-        Path.home()
-        / ".local/state/mnemosyne/backups"
-        / timestamp
-    )
-
-    log("INFO", "Mnemosyne-X configuration deployment")
-    log("INFO", f"Mode: {'DRY-RUN' if args.dry_run else 'APPLY'}")
-
-    TRANSACTION_ACTIONS.clear()
-
-    try:
-        for name, application in applications.items():
-            log("INFO", f"Processing {name}")
-            deploy_application(
-                name,
-                application,
-                args.dry_run,
-                backup_root,
-                defaults,
-            )
-
-    except BaseException:
-        if not args.dry_run:
-            rollback_success = rollback_deployment()
-
-            if not rollback_success:
-                log("ERROR", "CRITICAL: Manual recovery may be required.")
-
-        raise
-
-    log("OK", "Configuration deployment completed.")
 
 
 if __name__ == "__main__":
