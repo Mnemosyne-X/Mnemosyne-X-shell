@@ -1,5 +1,5 @@
-# ~/.local/bin/argus/security/firewall.sh
 #!/usr/bin/env bash
+# ~/.local/bin/argus/security/firewall.sh
 set -euo pipefail
 
 if [[ ${1:-} != "--run" && ! -t 1 ]]; then

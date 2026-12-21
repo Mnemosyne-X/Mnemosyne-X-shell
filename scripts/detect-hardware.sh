@@ -45,6 +45,7 @@ for i, monitor in enumerate(monitors, 1):
     print(f"  Refresh:     {refresh:.2f} Hz")
     print(f"  Scale:       {scale}")
     print(f"  Position:    {x}x{y}")
-    print(f"  Focused:     {monitor.get(chr(102)+chr(111)+chr(99)+chr(117)+chr(115)+chr(101)+chr(100))}")
+    focused = monitor.get("focused")
+    print(f"  Focused:     {focused}")
     print()
 ' "$MONITORS"

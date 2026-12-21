@@ -1,4 +1,3 @@
-
 #!/usr/bin/bash
 
 # Mnemosyne-X package manager engine.
@@ -183,7 +182,9 @@ package_manager_run() {
     package_manager_show_plan
 
     if ((${#MNEMOSYNE_UNAVAILABLE_PACKAGES[@]})); then
-        package_manager_error "Some packages are unavailable. Resolve these before installation."
+        package_manager_error "Some packages are unavailable in your enabled repositories."
+        package_manager_info "They may be AUR packages, or need an extra repository (e.g. multilib)."
+        package_manager_info "Install them with your AUR helper or enable the repository, then re-run."
         return 1
     fi
 
@@ -223,6 +224,8 @@ package_manager_run() {
     else
         status=$?
         package_manager_error "pacman installation failed with status $status."
+        package_manager_info "If downloads failed (404), your package database may be stale."
+        package_manager_info "Run 'sudo pacman -Syu' to fully update the system, then re-run."
         return "$status"
     fi
 }

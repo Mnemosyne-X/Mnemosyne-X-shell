@@ -19,7 +19,7 @@ if ! declare -F argus_header >/dev/null 2>&1; then
         printf 'User: %s\n' "$USER"
         printf 'Kernel: %s\n' "$(uname -r)"
         printf '\n'
-    fi
+    }
 fi
 
 if ! declare -F section >/dev/null 2>&1; then

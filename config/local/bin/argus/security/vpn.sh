@@ -1,5 +1,5 @@
-# ~/.local/bin/argus/security/vpn.sh
 #!/usr/bin/env bash
+# ~/.local/bin/argus/security/vpn.sh
 set -euo pipefail
 
 if [[ ${1:-} != "--run" && ! -t 1 ]]; then

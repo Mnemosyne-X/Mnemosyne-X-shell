@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint and test (Arch Linux)
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+
+    steps:
+      - name: Install tooling
+        run: pacman -Syu --noconfirm --needed git python python-pytest shellcheck
+
+      - uses: actions/checkout@v4
+
+      - name: Mark workspace as safe for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Shell syntax
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            [ -f "$file" ] && [ ! -L "$file" ] || continue
+            if head -n 1 "$file" | grep -aqE '^#!.*\bbash\b'; then
+              bash -n "$file" || status=1
+            fi
+          done < <(git ls-files -z)
+          exit $status
+
+      - name: ShellCheck (errors only)
+        run: |
+          files=()
+          while IFS= read -r -d '' file; do
+            [ -f "$file" ] && [ ! -L "$file" ] || continue
+            if head -n 1 "$file" | grep -aqE '^#!.*\b(ba)?sh\b'; then
+              files+=("$file")
+            fi
+          done < <(git ls-files -z)
+          shellcheck -S error "${files[@]}"
+
+      - name: Validate manifest
+        run: python installer/validate-manifest.py
+
+      - name: Tests
+        run: python -m pytest -q tests

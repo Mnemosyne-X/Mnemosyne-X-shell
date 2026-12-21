@@ -1,4 +1,3 @@
-
 #!/usr/bin/bash
 
 run_deployment_stage() {

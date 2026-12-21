@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import argparse
@@ -144,6 +143,20 @@ def deploy_application(name, application, dry_run, backup_root, defaults):
     backup_enabled = defaults.get("backup", True)
     if application.get("deploy_script"):
         log("INFO", f"{name}: delegated to dedicated deployment script.")
+        return
+
+    source_path = (ROOT / application["config_source"]).resolve()
+
+    if (
+        source_path.is_relative_to(ROOT)
+        and not source_path.is_dir()
+        and not application.get("required", False)
+    ):
+        log(
+            "WARN",
+            f"{name}: optional configuration source not found "
+            f"({application['config_source']}); skipping.",
+        )
         return
 
     source = validate_source(application["config_source"])

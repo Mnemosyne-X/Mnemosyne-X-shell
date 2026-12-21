@@ -1,4 +1,3 @@
-
 #!/usr/bin/bash
 
 run_local_bin_stage() {

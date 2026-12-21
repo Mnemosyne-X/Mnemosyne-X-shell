@@ -1,4 +1,3 @@
-
 #!/usr/bin/bash
 
 run_validation_stage() {

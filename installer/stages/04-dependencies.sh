@@ -1,4 +1,3 @@
-
 #!/usr/bin/bash
 
 run_dependency_stage() {

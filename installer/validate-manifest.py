@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 import sys
@@ -82,7 +81,17 @@ def validate():
             fail(f"{name}: config_source escapes project root.")
 
         if not source_path.is_dir():
-            fail(f"{name}: configuration source does not exist: {source}")
+            if app["required"]:
+                fail(
+                    f"{name}: required configuration source does not "
+                    f"exist: {source}"
+                )
+
+            print(
+                f"[WARN] {name}: optional configuration source not found: "
+                f"{source} (will be skipped)",
+                file=sys.stderr,
+            )
 
         destination = app["config_destination"]
 
